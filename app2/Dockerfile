@@ -14,4 +14,5 @@ USER www
 
 ENTRYPOINT [ "python3" ]
 
-CMD [ "app1.py" ]
+# в образе второго приложения лежит app2.py
+CMD [ "app2.py" ]

@@ -1,19 +1,33 @@
-version: '3'
+# в Compose v2 поле version можно опустить
 services:
   app1:
     build: ./app1
     volumes:
       - ./storage:/storage:ro
+    healthcheck:
+      # проверяем HTTP-ответ с шаблоном до запуска nginx
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/hello', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
 
   app2:
     build: ./app2
     volumes:
       - ./storage:/storage:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/hello', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
 
   nginx:
     build: ./nginx
     ports:
-    - "445:445"
+      # открываем порт 443 только на localhost
+      - "127.0.0.1:443:443"
     depends_on:
-      - app1
-      - app2
+      app1:
+        condition: service_healthy
+      app2:
+        condition: service_healthy
